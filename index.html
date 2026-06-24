@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Agape EduMate</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --green:      #1B6B45;
+      --green-mid:  #2A8F60;
+      --green-soft: #D6EDDF;
+      --gold:       #C89520;
+      --gold-soft:  #FDF3DC;
+      --ink:        #12271C;
+      --ink-mid:    #3A5247;
+      --ink-light:  #6B8C7A;
+      --paper:      #F7FAF8;
+      --white:      #FFFFFF;
+      --border:     #D4E5DB;
+      --radius:     14px;
+      --radius-sm:  8px;
+      --shadow:     0 2px 12px rgba(27,107,69,0.10);
+      --shadow-lg:  0 6px 28px rgba(27,107,69,0.16);
+      --font-head:  'Georgia', 'Times New Roman', serif;
+      --font-body:  -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── App Shell ── */
+    #app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--green);
+      color: var(--white);
+      padding: 20px 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .header-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .header-emblem {
+      width: 44px;
+      height: 44px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .header-text h1 {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+    }
+
+    .header-text p {
+      font-size: 11px;
+      opacity: 0.78;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* ── Breadcrumb ── */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      opacity: 0.85;
+      flex-wrap: wrap;
+    }
+
+    .breadcrumb-btn {
+      background: rgba(255,255,255,0.18);
+      border: none;
+      color: var(--white);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .breadcrumb-btn:hover { background: rgba(255,255,255,0.28); }
+    .breadcrumb-sep { opacity: 0.5; font-size: 10px; }
+
+    .breadcrumb-active {
+      font-weight: 600;
+      opacity: 0.95;
+      font-size: 12px;
+    }
+
+    /* ── Main content ── */
+    .content {
+      flex: 1;
+      padding: 20px 16px 32px;
+      overflow-y: auto;
+    }
+
+    /* ── Section label ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--ink-light);
+      margin-bottom: 14px;
+    }
+
+    /* ── Class Grid ── */
+    .class-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .class-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .class-card:active {
+      transform: scale(0.95);
+      background: var(--green-soft);
+      border-color: var(--green-mid);
+    }
+
+    .class-card-badge {
+      display: inline-block;
+      background: var(--green-soft);
+      color: var(--green);
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      width: 40px;
+      height: 40px;
+      line-height: 40px;
+      border-radius: 50%;
+      margin-bottom: 6px;
+    }
+
+    .class-card-label {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ink-mid);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .class-card:hover .class-card-badge {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    /* ── Subject List ── */
+    .subject-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .subject-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .subject-card:active {
+      transform: scale(0.98);
+      border-color: var(--green-mid);
+      background: var(--green-soft);
+    }
+
+    .subject-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-sm);
+      background: var(--green-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .subject-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .subject-arrow {
+      margin-left: auto;
+      color: var(--ink-light);
+      font-size: 14px;
+    }
+
+    /* ── Resource List ── */
+    .resource-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .resource-card {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .resource-card:active {
+      transform: scale(0.98);
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .resource-type-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+      border: 1px solid #E8D7A0;
+    }
+
+    .resource-info { flex: 1; min-width: 0; }
+
+    .resource-topic {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.35;
+      margin-bottom: 4px;
+    }
+
+    .resource-meta {
+      font-size: 11px;
+      color: var(--ink-light);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .resource-badge {
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .resource-dl-btn {
+      background: var(--green);
+      color: var(--white);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .resource-dl-btn:hover { background: var(--green-mid); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--ink-light);
+    }
+
+    .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 16px; font-weight: 700; color: var(--ink); margin-bottom: 8px; }
+    .empty-state p { font-size: 13px; line-height: 1.6; }
+
+    /* ── Hero banner ── */
+    .hero {
+      background: linear-gradient(135deg, var(--green) 0%, var(--green-mid) 100%);
+      border-radius: var(--radius);
+      padding: 20px;
+      color: var(--white);
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '📚';
+      position: absolute;
+      right: -10px;
+      top: -10px;
+      font-size: 80px;
+      opacity: 0.12;
+      transform: rotate(10deg);
+    }
+
+    .hero h2 {
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      font-size: 13px;
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 16px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .hero-stat {
+      background: rgba(255,255,255,0.18);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* ── Loading ── */
+    .loading-spinner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: var(--ink-light);
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2.5px solid var(--border);
+      border-top-color: var(--green);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Toast ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--ink);
+      color: var(--white);
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform 0.3s cubic-bezier(.34,1.56,.64,1);
+      white-space: nowrap;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── Back button ── */
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.88);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      margin-bottom: 10px;
+    }
+
+    .back-btn:active { opacity: 0.7; }
+
+    /* ── Search bar ── */
+    .search-wrap {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 16px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      font-size: 14px;
+      background: var(--white);
+      color: var(--ink);
+      outline: none;
+      font-family: var(--font-body);
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus { border-color: var(--green-mid); }
+
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-light);
+      font-size: 16px;
+    }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── Scrollable ── */
+    .page { animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform:translateY(0);} }
+
+    /* ── Telegram theming ── */
+    body.tg-dark {
+      --paper: #1C1C1E;
+      --white: #2C2C2E;
+      --ink: #F0F0F0;
+      --ink-mid: #AAAAAA;
+      --ink-light: #888888;
+      --border: #3A3A3C;
+      --green-soft: #1A3A2A;
+      --gold-soft: #2A2010;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <header class="header" id="header">
+    <div class="header-logo">
+      <div class="header-emblem">🎓</div>
+      <div class="header-text">
+        <h1>Agape EduMate</h1>
+        <p>Agape Christian School · Malaba</p>
+      </div>
+    </div>
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="breadcrumb-active">Home</span>
+    </div>
+  </header>
+
+  <main class="content" id="content">
+    <!-- Pages rendered here by JS -->
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── Telegram WebApp init ── */
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  if (tg.colorScheme === 'dark') document.body.classList.add('tg-dark');
+}
+
+/* ── Curriculum data ── */
+const CLASSES = ['P1','P2','P3','P4','P5','P6','P7'];
+
+const SUBJECTS = {
+  P1: ['Literacy I','Literacy II','Numeracy','Religious Education','Creative Arts & PE'],
+  P2: ['Literacy I','Literacy II','Numeracy','Religious Education','Creative Arts & PE'],
+  P3: ['English','Mathematics','Integrated Science & SST','Religious Education','Creative Arts & PE'],
+  P4: ['English','Mathematics','Science','Social Studies','CRE/IRE','Creative Arts & Technology'],
+  P5: ['English','Mathematics','Science','Social Studies','CRE/IRE','Creative Arts & Technology'],
+  P6: ['English','Mathematics','Science','Social Studies','CRE/IRE','Creative Arts & Technology'],
+  P7: ['English','Mathematics','Science','Social Studies','CRE/IRE','Creative Arts & Technology'],
+};
+
+const SUBJECT_ICONS = {
+  'Literacy I':           '🔤',
+  'Literacy II':          '🔡',
+  'Numeracy':             '🔢',
+  'English':              '📖',
+  'Mathematics':          '📐',
+  'Science':              '🔬',
+  'Social Studies':       '🌍',
+  'CRE/IRE':              '✝️',
+  'Religious Education':  '🙏',
+  'Creative Arts & PE':   '🎨',
+  'Creative Arts & Technology': '💡',
+  'Integrated Science & SST': '🌱',
+};
+
+/* ── State ── */
+let state = { screen: 'home', class: null, subject: null };
+
+/* ── Toast ── */
+function showToast(msg, duration = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration);
+}
+
+/* ── Breadcrumb ── */
+function updateBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  const parts = [];
+
+  parts.push({ label: 'Home', action: () => navigate('home') });
+  if (state.class) parts.push({ label: state.class, action: () => navigate('subjects') });
+  if (state.subject) parts.push({ label: state.subject, action: null });
+
+  bc.innerHTML = parts.map((p, i) => {
+    const isLast = i === parts.length - 1;
+    if (isLast) return `<span class="breadcrumb-active">${p.label}</span>`;
+    return `<button class="breadcrumb-btn" onclick="${p.action ? '(' + p.action.toString() + ')()' : ''}">${p.label}</button>
+            <span class="breadcrumb-sep">›</span>`;
+  }).join('');
+
+  // Simpler event bindings via data attributes
+  bc.querySelectorAll('[data-nav]').forEach(btn => {
+    btn.addEventListener('click', () => navigate(btn.dataset.nav));
+  });
+}
+
+/* ── Render helpers ── */
+function setContent(html) {
+  const content = document.getElementById('content');
+  content.innerHTML = `<div class="page">${html}</div>`;
+}
+
+function setLoading() {
+  setContent(`<div class="loading-spinner"><div class="spinner"></div> Loading...</div>`);
+}
+
+/* ── Navigation ── */
+function navigate(screen, cls, subj) {
+  if (cls !== undefined) state.class = cls;
+  if (subj !== undefined) state.subject = subj;
+  state.screen = screen;
+  updateBreadcrumb();
+  renderScreen();
+}
+
+/* ── Screens ── */
+function renderScreen() {
+  switch (state.screen) {
+    case 'home':     renderHome();     break;
+    case 'subjects': renderSubjects(); break;
+    case 'resources': renderResources(); break;
+  }
+}
+
+function renderHome() {
+  state.class = null;
+  state.subject = null;
+
+  const classCards = CLASSES.map(c => `
+    <div class="class-card" onclick="navigate('subjects','${c}')">
+      <div class="class-card-badge">${c}</div>
+      <div class="class-card-label">Class</div>
+    </div>
+  `).join('');
+
+  setContent(`
+    <div class="hero">
+      <h2>Your Study Companion 📚</h2>
+      <p>Browse notes, revision papers and resources for all P1–P7 subjects.</p>
+      <div class="hero-stats">
+        <span class="hero-stat">🇺🇬 Uganda NCDC</span>
+        <span class="hero-stat">P1 – P7</span>
+        <span class="hero-stat">Free Access</span>
+      </div>
+    </div>
+
+    <div class="section-label">Choose your class</div>
+    <div class="class-grid">${classCards}</div>
+  `);
+}
+
+function renderSubjects() {
+  const cls = state.class;
+  const subs = SUBJECTS[cls] || [];
+
+  const subjectCards = subs.map(s => {
+    const icon = SUBJECT_ICONS[s] || '📚';
+    return `
+      <div class="subject-card" onclick="navigate('resources','${cls}','${s.replace(/'/g,"\\'")}')">
+        <div class="subject-icon">${icon}</div>
+        <div class="subject-name">${s}</div>
+        <div class="subject-arrow">›</div>
+      </div>
+    `;
+  }).join('');
+
+  setContent(`
+    <div class="section-label">📘 ${cls} — Subjects</div>
+    <div class="subject-list">${subjectCards}</div>
+  `);
+}
+
+async function renderResources() {
+  const cls = state.class;
+  const subj = state.subject;
+  setLoading();
+
+  let resources = [];
+  try {
+    /* 
+      API endpoint — your bot must serve this.
+      Replace BOT_API_BASE with your actual backend URL.
+      e.g. https://your-domain.com/api/resources?class=P4&subject=Mathematics
+      
+      If you haven't set up the API yet, the demo data below is shown instead.
+    */
+    const BOT_API_BASE = window.BOT_API_BASE || '';
+    if (BOT_API_BASE) {
+      const resp = await fetch(
+        `${BOT_API_BASE}/api/resources?class=${encodeURIComponent(cls)}&subject=${encodeURIComponent(subj)}`
+      );
+      resources = await resp.json();
+    } else {
+      // Demo data when no backend is connected
+      resources = DEMO_RESOURCES.filter(r => r.class === cls && r.subject === subj);
+    }
+  } catch(e) {
+    resources = DEMO_RESOURCES.filter(r => r.class === cls && r.subject === subj);
+  }
+
+  if (!resources.length) {
+    setContent(`
+      <div class="section-label">📂 ${cls} — ${subj}</div>
+      <div class="empty-state">
+        <div class="icon">📭</div>
+        <h3>No resources yet</h3>
+        <p>Resources for ${cls} ${subj} haven't been uploaded yet.<br>Check back soon!</p>
+      </div>
+    `);
+    return;
+  }
+
+  const cards = resources.map(r => {
+    const icon = r.file_type === 'photo' ? '🖼️' : r.file_name?.endsWith('.pdf') ? '📕' : '📄';
+    const date = r.created_at ? new Date(r.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }) : '';
+    const typeLabel = r.file_type === 'photo' ? 'Image' : r.file_name?.split('.').pop()?.toUpperCase() || 'File';
+
+    return `
+      <div class="resource-card" onclick="downloadResource(${r.id}, '${r.topic.replace(/'/g,"\\'")}')">
+        <div class="resource-type-icon">${icon}</div>
+        <div class="resource-info">
+          <div class="resource-topic">${r.topic}</div>
+          <div class="resource-meta">
+            <span class="resource-badge">${typeLabel}</span>
+            ${date ? `<span>${date}</span>` : ''}
+            ${r.file_name ? `<span>${r.file_name}</span>` : ''}
+          </div>
+        </div>
+        <button class="resource-dl-btn" onclick="event.stopPropagation(); downloadResource(${r.id}, '${r.topic.replace(/'/g,"\\'")}')">
+          ⬇️
+        </button>
+      </div>
+    `;
+  }).join('');
+
+  setContent(`
+    <div class="section-label">📂 ${cls} — ${subj} (${resources.length} resources)</div>
+    <div class="resource-list">${cards}</div>
+  `);
+}
+
+/* ── Download ── */
+function downloadResource(id, topic) {
+  // Send message back to bot to trigger file delivery
+  if (tg) {
+    tg.sendData(JSON.stringify({ action: 'download', resource_id: id }));
+    showToast(`📥 Sending "${topic}" to your chat…`);
+  } else {
+    // Fallback: direct API download link
+    const BOT_API_BASE = window.BOT_API_BASE || '';
+    if (BOT_API_BASE) {
+      window.open(`${BOT_API_BASE}/api/download/${id}`, '_blank');
+    } else {
+      showToast('Open this app inside Telegram to download files.');
+    }
+  }
+}
+
+/* ── Demo data (shown when no backend is configured) ── */
+const DEMO_RESOURCES = [
+  { id:1, class:'P4', subject:'Mathematics', topic:'Chapter 1: Place Value & Large Numbers', file_name:'P4_Math_Ch1.pdf', file_type:'document', created_at:'2025-01-15' },
+  { id:2, class:'P4', subject:'Mathematics', topic:'Chapter 2: Operations on Whole Numbers', file_name:'P4_Math_Ch2.pdf', file_type:'document', created_at:'2025-02-03' },
+  { id:3, class:'P4', subject:'Mathematics', topic:'End of Term 1 Revision Paper', file_name:'P4_Math_T1_Revision.pdf', file_type:'document', created_at:'2025-03-20' },
+  { id:4, class:'P4', subject:'English', topic:'Reading Comprehension — Term 1', file_name:'P4_Eng_Comp_T1.pdf', file_type:'document', created_at:'2025-01-18' },
+  { id:5, class:'P4', subject:'English', topic:'Grammar Notes: Nouns & Pronouns', file_name:'P4_Eng_Grammar.pdf', file_type:'document', created_at:'2025-02-10' },
+  { id:6, class:'P5', subject:'Science', topic:'Chapter 1: Living Things & Their Environment', file_name:'P5_Sci_Ch1.pdf', file_type:'document', created_at:'2025-01-12' },
+  { id:7, class:'P5', subject:'Science', topic:'Chapter 2: The Human Body', file_name:'P5_Sci_Ch2.pdf', file_type:'document', created_at:'2025-02-01' },
+  { id:8, class:'P7', subject:'Mathematics', topic:'PLE Revision — Number Patterns', file_name:'P7_Math_PLE_Patterns.pdf', file_type:'document', created_at:'2025-03-10' },
+  { id:9, class:'P7', subject:'English', topic:'PLE Composition Writing Guide', file_name:'P7_Eng_Composition.pdf', file_type:'document', created_at:'2025-03-15' },
+  { id:10, class:'P3', subject:'English', topic:'Term 1 Reading Notes', file_name:'P3_Eng_T1.pdf', file_type:'document', created_at:'2025-01-20' },
+];
+
+/* ── Telegram back button ── */
+if (tg) {
+  tg.BackButton.onClick(() => {
+    if (state.screen === 'resources') navigate('subjects');
+    else if (state.screen === 'subjects') navigate('home');
+    else tg.close();
+  });
+}
+
+/* ── Handle Telegram WebApp sendData callback ── */
+// The bot receives the sendData payload and forwards the file to the user's chat
+
+/* ── Init ── */
+navigate('home');
+</script>
+</body>
+</html>
